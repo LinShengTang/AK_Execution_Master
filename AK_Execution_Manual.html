@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AK Execution Manual｜Ch10 可持續執行系統設計</title>
+<style>
+:root{
+  --paper:#f8fafc;--ink:#142033;--muted:#64748b;--line:#d6e0ee;--blue:#2563eb;--green:#15803d;--amber:#b45309;--red:#b91c1c;--purple:#7c3aed;--slate:#334155;--shadow:0 18px 48px rgba(15,23,42,.16);--radius:20px;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);line-height:1.78;background:radial-gradient(circle at 6% 0%,rgba(21,128,61,.20),transparent 28%),radial-gradient(circle at 94% 12%,rgba(37,99,235,.18),transparent 32%),linear-gradient(135deg,#ecfdf5,#f8fafc 46%,#e0f2fe)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.20;background-image:linear-gradient(rgba(21,128,61,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(21,128,61,.05) 1px,transparent 1px);background-size:30px 30px}
+nav{position:sticky;top:0;z-index:30;background:rgba(15,23,42,.94);backdrop-filter:blur(14px);border-bottom:3px solid var(--green);color:#fff}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;gap:8px;align-items:center;padding:10px 18px;overflow-x:auto}.logo{font-weight:900;white-space:nowrap;margin-right:10px;letter-spacing:-.03em}.badge{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--green);font-weight:800;white-space:nowrap}
+nav a{color:#bbf7d0;text-decoration:none;font-size:13px;padding:7px 9px;border-radius:999px;white-space:nowrap}nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+.wrap{max-width:1200px;margin:0 auto;padding:34px 18px 84px;position:relative}.hero{padding:46px 36px;border-radius:32px;background:linear-gradient(135deg,rgba(248,250,252,.95),rgba(236,253,245,.9));box-shadow:var(--shadow);border:1px solid rgba(21,128,61,.22);margin-bottom:24px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;right:-120px;top:-120px;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle,rgba(21,128,61,.20),transparent 68%)}
+.kicker{font-size:13px;color:var(--green);font-weight:900;letter-spacing:.14em;text-transform:uppercase}h1{font-size:clamp(36px,6vw,66px);line-height:1.02;margin:12px 0 14px;letter-spacing:-.065em;color:#0f172a}.hero p{font-size:18px;color:#475569;max-width:860px;margin:0}
+.callout{margin-top:22px;border-left:5px solid var(--green);background:rgba(21,128,61,.08);padding:16px 18px;border-radius:16px;color:#14532d;font-weight:800}
+.section{margin-top:36px}.section h2{font-size:30px;margin:0 0 8px;letter-spacing:-.04em;color:#0f172a}.section-desc{margin:0 0 16px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{grid-column:span 6;background:rgba(248,250,252,.94);border:1px solid rgba(148,163,184,.32);border-radius:var(--radius);padding:22px;box-shadow:0 12px 28px rgba(15,23,42,.08)}.card.full{grid-column:span 12}.card.third{grid-column:span 4}.card.quarter{grid-column:span 3}
+h3{font-size:20px;margin:0 0 10px;color:#0f172a}ul{margin:8px 0;padding-left:22px}li{margin:5px 0}.small{font-size:13px;color:var(--muted)}
+.good{border-left:5px solid var(--green)}.warn{border-left:5px solid var(--red)}.blue{border-left:5px solid var(--blue)}.amber{border-left:5px solid var(--amber)}.purple{border-left:5px solid var(--purple)}
+.table-wrap{overflow-x:auto;border-radius:18px;border:1px solid var(--line);background:white;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:800px;background:white}th,td{padding:12px 14px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top;font-size:14px}th{background:#bbf7d0;color:#14532d;font-weight:900;white-space:nowrap}tr:last-child td{border-bottom:none}
+.code{background:#0f172a;color:#bbf7d0;border-radius:14px;padding:15px;overflow-x:auto;font-family:"JetBrains Mono","Consolas",monospace;font-size:13px;line-height:1.7}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:900;color:#1e293b}.arrow{color:var(--green);font-weight:900}
+.matrix{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}.box strong{color:#0f172a}
+.footer{margin-top:48px;padding:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:900px){.card,.card.third,.card.quarter{grid-column:span 12}.hero{padding:30px 22px}.matrix{grid-template-columns:1fr}.arrow{display:none}}
+@media print{nav{display:none}body{background:#fff}body:before{display:none}.hero,.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<nav><div class="nav-inner"><div class="logo">AK Creator Monetization</div><div class="badge">Ch10 Execution</div><a href="#definition">定義</a><a href="#rhythm">三層節奏</a><a href="#batch">Batch</a><a href="#stories">Stories</a><a href="#dm">DM 產能</a><a href="#discipline">紀律設計</a><a href="#diagnosis">診斷</a><a href="#tools">工具對接</a></div></nav>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">AK Execution Manual v1.0</div>
+  <h1>Execution 不是意志力，<br>是讓系統持續運轉的節奏設計。</h1>
+  <p>前面章節定義了做什麼、為誰做、怎麼做。Execution 定義的是：什麼時候做、做多少、如何持續，以及如何避免三週後精力耗盡停更。</p>
+  <div class="callout">最高原則：可持續性比短期產出速度重要。每週三支持續一年，勝過每天五支但三週停更。</div>
+</section>
+
+<section class="section" id="definition"><h2>1. Execution 是什麼？</h2>
+  <div class="grid">
+    <div class="card good"><h3>一句話定義</h3><p>Execution 是讓整個 AK Creator Monetization 系統在現實世界裡持續運轉的操作規則和節奏設計。</p></div>
+    <div class="card blue"><h3>工具化公式</h3><div class="code">Execution = 節奏設計（Rhythm）× 批次生產（Batch）
+            × 能量管理（Energy）× 系統記錄（Log）</div></div>
+    <div class="card full warn"><h3>Execution 不是什麼</h3><ul><li>不是每天要發多少支影片。</li><li>不是用更多意志力逼自己。</li><li>不是照別人的時間表走。</li><li>不是用工具取代判斷。</li><li>不是 Strategy；Strategy 決定做什麼，Execution 決定怎麼持續做。</li></ul></div>
+  </div>
+</section>
+
+<section class="section" id="rhythm"><h2>2. 執行節奏三層架構</h2>
+  <div class="grid">
+    <div class="card third good"><h3>Daily Rhythm</h3><p>維持存在感與最低運轉：DM 窗口、Stories、Signal 記錄。每日動作應低決策消耗。</p></div>
+    <div class="card third blue"><h3>Weekly Rhythm</h3><p>生產週期核心：Batch Production、Signal Review、Performance Review。</p></div>
+    <div class="card third amber"><h3>Monthly Rhythm</h3><p>系統檢視：history_tracking、Signal 優先級、Pillar 比例、Conversion Path 斷點。</p></div>
+  </div>
+  <div class="card full" style="margin-top:16px"><h3>生產日 vs 非生產日</h3><div class="code">生產日：完全投入創作，不處理 DM、不看數據
+非生產日：處理 DM、回覆留言、記錄 Signal、發布內容</div></div>
+</section>
+
+<section class="section" id="batch"><h2>3. Batch Production 批次生產</h2>
+  <div class="flow"><div class="step">Signal Review</div><div class="arrow">→</div><div class="step">Brief Session</div><div class="arrow">→</div><div class="step">Production Session</div><div class="arrow">→</div><div class="step">Schedule & Distribute</div></div>
+  <div class="grid">
+    <div class="card good"><h3>1 Signal Review</h3><p>整理本週 Signal，確認 use / watch / discard。</p></div>
+    <div class="card blue"><h3>2 Brief Session</h3><p>使用 Screenwriter Pro，把 use Signal 轉成 Final Brief。</p></div>
+    <div class="card purple"><h3>3 Production Session</h3><p>集中錄製或創作。這階段不做決策，只執行。</p></div>
+    <div class="card amber"><h3>4 Schedule & Distribute</h3><p>設定發布時間，準備對應 Stories Plan。</p></div>
+  </div>
+</section>
+
+<section class="section" id="stories"><h2>4. Stories 頻率管理</h2>
+  <p class="section-desc">以下頻率是方向建議，不是官方規定，也不能教成硬性標準。</p>
+  <div class="grid">
+    <div class="card good"><h3>最低可行頻率</h3><ul><li>Stories：每週至少 5–7 天出現。</li><li>主要內容：每週 1–3 支。</li><li>DM：每天固定時段，不全天候待命。</li></ul></div>
+    <div class="card amber"><h3>防止過載</h3><ul><li>週日規劃 7 天 Stories 題材。</li><li>使用模板降低製作時間。</li><li>區分高製作度與低製作度 Stories。</li><li>每天 Stories 製作時間上限建議 30 分鐘。</li></ul></div>
+  </div>
+</section>
+
+<section class="section" id="dm"><h2>5. DM 產能管理</h2>
+  <div class="grid">
+    <div class="card good"><h3>固定窗口</h3><div class="code">窗口一：早上發布內容後 09:00–09:30
+窗口二：下午固定時段 15:00–15:30</div><p class="small">時間可自行調整，重點是固定，不是全天候待命。</p></div>
+    <div class="card blue"><h3>每個窗口最多 N 條</h3><p>從 5 條開始，依能量調整。超過 N 條時，先判斷共同問題是否能轉成 Signal。</p></div>
+    <div class="card amber"><h3>自動 vs 手動</h3><p>引流品 DM 可自動化第一層；諮詢型高意向 DM 需手動處理完整 Conversion 流程。</p></div>
+    <div class="card warn"><h3>窗口外訊息</h3><div class="code">謝謝你的訊息，我通常在（時段）回覆，稍後見。</div></div>
+  </div>
+</section>
+
+<section class="section" id="discipline"><h2>6. 紀律設計 vs 意志力</h2>
+  <p class="section-desc">靠意志力會在壓力增加時崩潰；靠系統設計，才能降低決策疲勞。</p>
+  <div class="table-wrap"><table><thead><tr><th>設計法則</th><th>內容執行應用</th></tr></thead><tbody>
+    <tr><td>顯而易見</td><td>把 Screenwriter 設為工作區入口；Signal 記錄放在最容易看到的位置。</td></tr>
+    <tr><td>有吸引力</td><td>批次生產日搭配固定儀式，例如咖啡、音樂、完成獎勵。</td></tr>
+    <tr><td>容易做到</td><td>每支影片都有 Brief 模板，Stories 用固定版型。</td></tr>
+    <tr><td>令人滿足</td><td>完成 history_tracking 後看見進度；每週寫下最強 Signal。</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="section"><h2>7. 最小執行週</h2>
+  <div class="card full good"><h3>狀態不好時，不要停止，改成最小執行週</h3><div class="code">1 支主要內容
+每天 1 則 Stories
+每天 1 次 DM 窗口
+每週 1 次 Signal Review
+每週 1 次 Performance Review</div><p>停止比減速更難恢復。Execution 的目的不是逼你高頻，而是讓系統不中斷。</p></div>
+</section>
+
+<section class="section" id="diagnosis"><h2>8. Execution Failure Diagnosis</h2>
+  <div class="table-wrap"><table><thead><tr><th>失敗</th><th>症狀</th><th>根因</th><th>修正</th></tr></thead><tbody>
+    <tr><td>前期爆發後停更</td><td>前三週高頻，之後消失</td><td>用意志力驅動</td><td>降低初期頻率，建立最小單位</td></tr>
+    <tr><td>每天從零決定</td><td>想題材耗時，創作少</td><td>沒有 Signal Review</td><td>每週固定 Signal Review</td></tr>
+    <tr><td>DM 全天候待命</td><td>永遠碎片化</td><td>沒有 DM 窗口</td><td>固定處理時段</td></tr>
+    <tr><td>生產但不記錄</td><td>做很多但欄位空白</td><td>把記錄當額外工作</td><td>讓記錄成為生產最後一步</td></tr>
+    <tr><td>追別人的時間表</td><td>精力耗盡</td><td>把頻率當標準</td><td>建立自己的最小可行頻率</td></tr>
+    <tr><td>工具癱瘓</td><td>研究工具但無產出</td><td>把準備當執行</td><td>80% 準備，立刻開始</td></tr>
+    <tr><td>完美主義停滯</td><td>一支拍十遍還沒發</td><td>把每支都當最重要</td><td>夠好就發，數據告訴你要不要改</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="section" id="tools"><h2>9. 工具對接</h2>
+  <div class="grid">
+    <div class="card blue"><h3>Screenwriter Pro</h3><p>Brief Session 的主要工具：批次輸入 Signal，批次產出 Final Brief。</p></div>
+    <div class="card purple"><h3>v6.5 Execution Core</h3><p>批次生產圖像 / 縮圖素材，History 回填是 Execution 流程的一部分。</p></div>
+    <div class="card good"><h3>Performance</h3><p>每週 15 分鐘 Performance Review 是 Execution 的結束儀式。</p></div>
+    <div class="card amber"><h3>Conversion</h3><p>DM 時間窗口是日計劃固定項目，不應全天候待命。</p></div>
+  </div>
+</section>
+
+<section class="section"><h2>10. Unsupported Claims to Avoid</h2>
+  <div class="grid">
+    <div class="card warn"><h3>每天必須發 10 則 Stories</h3><p>錯。頻率建議不是硬性規定。</p></div>
+    <div class="card warn"><h3>每週發五支才能成長</h3><p>錯。頻率因人而異。</p></div>
+    <div class="card warn"><h3>用工具就能自動化整個執行</h3><p>錯。工具支撐流程，但不取代判斷。</p></div>
+    <div class="card warn"><h3>高頻一定比低頻好</h3><p>錯。可持續比短期高頻更重要。</p></div>
+  </div>
+</section>
+
+<div class="footer"><strong>AK Execution Manual v1.0</strong><br>本手冊為可持續執行系統設計教學，不保證成果。請依照自身產能、帳號數據與實際回饋調整節奏。</div>
+</main>
+</body>
+</html>
