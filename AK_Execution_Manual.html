@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AK Execution Manual｜Ch10 可持續執行系統設計</title>
+<title>AK Execution Manual｜Ch10 可持續執行系統設計｜Platform Safety Patch v1.0</title>
 <style>
 :root{
   --paper:#f8fafc;--ink:#142033;--muted:#64748b;--line:#d6e0ee;--blue:#2563eb;--green:#15803d;--amber:#b45309;--red:#b91c1c;--purple:#7c3aed;--slate:#334155;--shadow:0 18px 48px rgba(15,23,42,.16);--radius:20px;
@@ -29,9 +29,11 @@ h3{font-size:20px;margin:0 0 10px;color:#0f172a}ul{margin:8px 0;padding-left:22p
 @media(max-width:900px){.card,.card.third,.card.quarter{grid-column:span 12}.hero{padding:30px 22px}.matrix{grid-template-columns:1fr}.arrow{display:none}}
 @media print{nav{display:none}body{background:#fff}body:before{display:none}.hero,.card{box-shadow:none}}
 </style>
+<!-- AK_Platform_Safety_Patch_v1.0 -->
 </head>
 <body>
-<nav><div class="nav-inner"><div class="logo">AK Creator Monetization</div><div class="badge">Ch10 Execution</div><a href="#definition">定義</a><a href="#rhythm">三層節奏</a><a href="#batch">Batch</a><a href="#stories">Stories</a><a href="#dm">DM 產能</a><a href="#discipline">紀律設計</a><a href="#diagnosis">診斷</a><a href="#tools">工具對接</a></div></nav>
+<nav><div class="nav-inner"><div class="logo">AK Creator Monetization</div><div class="badge">Ch10 Execution</div><a href="#definition">定義</a><a href="#rhythm">三層節奏</a><a href="#batch">Batch</a><a href="#stories">Stories</a><a href="#dm">DM 產能</a><a href="#discipline">紀律設計</a><a href="#diagnosis">診斷</a><a href="#tools">工具對接</a>
+    <a href="#platform-safety">Safety</a></div></nav>
 <main class="wrap">
 <section class="hero">
   <div class="kicker">AK Execution Manual v1.0</div>
@@ -134,6 +136,16 @@ h3{font-size:20px;margin:0 0 10px;color:#0f172a}ul{margin:8px 0;padding-left:22p
     <div class="card warn"><h3>高頻一定比低頻好</h3><p>錯。可持續比短期高頻更重要。</p></div>
   </div>
 </section>
+
+
+  <section class="section" id="platform-safety">
+    <h2>Platform Safety｜Asset Safety Check</h2>
+    <p class="section-desc">Execution 階段要確認素材能安全使用，避免把生成流程建立在侵權或不透明來源上。</p>
+    <div class="grid">
+      <div class="card warn"><h3>素材安全檢查</h3><ul><li>BGM 是否可用於目標平台與商業情境？</li><li>圖片 / 影片 / 音效是否有授權或來源紀錄？</li><li>是否搬運他人影片、配音或特效？</li><li>AI 生成素材是否過度像特定真人、品牌或影視角色？</li></ul></div>
+      <div class="card good"><h3>執行原則</h3><p>素材來源比生成速度更重要。沒有來源紀錄的素材，不進入正式發布版本。</p></div>
+    </div>
+  </section>
 
 <div class="footer"><strong>AK Execution Manual v1.0</strong><br>本手冊為可持續執行系統設計教學，不保證成果。請依照自身產能、帳號數據與實際回饋調整節奏。</div>
 </main>
